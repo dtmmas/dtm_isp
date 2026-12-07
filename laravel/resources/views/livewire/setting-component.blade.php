@@ -45,7 +45,7 @@
 
                             <div class="form-group col-md-12">
                                 {!! Form::label('logo_empresa', 'Cargar Logo'); !!}
-                                {!! Form::file('logo_empresa',  ['wire:model'=> 'logo_empresa', 'class' => 'form-control', 'placeholder'=>'Cargar Logo', 'accept'=>'image/*']); !!}
+                                {!! Form::file('logo_empresa',  ['wire:model'=> 'logo_empresa', 'wire:key' => 'logo-upload-'.$img_id, 'class' => 'form-control', 'placeholder'=>'Cargar Logo', 'accept'=>'image/*']); !!}
                                 @error('logo_empresa') <span class="text-danger">{{ $message }}</span>@enderror
                                 <span wire:loading wire:target="logo_empresa" class="text-danger" > Cargando...</span>
                             </div>
@@ -80,6 +80,9 @@
                                     'concepto' => 'Concepto',
                                     'pie' => 'Pie de pagina',
                                 ];
+                                $ticketPreviewDividerStyle = 'border-top-style: '.$ticket_separador_estilo.'; border-top-width: '.ticketDividerWidthCss($ticket_separador_grosor).'; border-top-color: #000000;';
+                                $ticketPreviewInnerGapPx = max(8, (int) round(((int) $ticket_margen_interno_mm) * 3.6));
+                                $ticketPreviewBaseFontFamily = ticketSectionFontFamilyCss($ticket_estilos['encabezado']['familia'] ?? 'sans');
                             @endphp
                             <h4 class="mb-2">Configuracion de ticket o recibo</h4>
                             <p class="text-muted mb-3">
@@ -169,6 +172,16 @@
                                         <option value="dotted">Punteado</option>
                                     </select>
                                     @error('ticket_separador_estilo') <span class="text-danger">{{ $message }}</span>@enderror
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="ticket_separador_grosor">Grosor del separador</label>
+                                    <select wire:model="ticket_separador_grosor" id="ticket_separador_grosor" class="form-control">
+                                        <option value="normal">Normal</option>
+                                        <option value="medium">Mediana</option>
+                                        <option value="high">Alta</option>
+                                        <option value="full">Full</option>
+                                    </select>
+                                    @error('ticket_separador_grosor') <span class="text-danger">{{ $message }}</span>@enderror
                                 </div>
                                 <div class="form-group col-md-12">
                                     {!! Form::label('ticket_mensaje_final', 'Mensaje final del ticket'); !!}
@@ -284,48 +297,48 @@
                                             <span style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'encabezado') }}">Tel: {{ $telefono_empresa }}</span>
 @endif
 
-                                    <div class="ticket-preview-divider" style="border-top-style: {{ $ticket_separador_estilo }}"></div>
+                                    <div class="ticket-preview-divider" style="{{ $ticketPreviewDividerStyle }}"></div>
                                     <div class="text-center" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'titulo') }}">
                                         <strong>{{ $ticket_documento_titulo ?: 'RECIBO' }} No. 000123</strong><br>
                                         <small>{{ now()->format('Y-m-d H:i') }}</small>
                                     </div>
-                                    <div class="ticket-preview-divider" style="border-top-style: {{ $ticket_separador_estilo }}"></div>
+                                    <div class="ticket-preview-divider" style="{{ $ticketPreviewDividerStyle }}"></div>
 
                                     <div class="ticket-preview-block" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'cliente') }}">
                                         <div class="ticket-preview-row ticket-preview-row-client">
-                                            <span><strong>Cliente</strong></span>
+                                            <span><strong>Cliente:</strong></span>
                                             <span class="ticket-preview-row-value">Juan Perez</span>
                                         </div>
                                         @if ($ticket_mostrar_dpi)
                                             <div class="ticket-preview-row ticket-preview-row-client">
-                                                <span><strong>DPI</strong></span>
+                                                <span><strong>DPI:</strong></span>
                                                 <span class="ticket-preview-row-value">1234 56789 0101</span>
                                             </div>
                                         @endif
                                         <div class="ticket-preview-row ticket-preview-row-client">
-                                            <span><strong>Plan</strong></span>
+                                            <span><strong>Plan:</strong></span>
                                             <span class="ticket-preview-row-value">Internet residencial 20MB</span>
                                         </div>
                                         @if ($ticket_mostrar_direccion_plan)
                                             <div class="ticket-preview-row ticket-preview-row-client">
-                                                <span><strong>Direccion</strong></span>
+                                                <span><strong>Direccion:</strong></span>
                                                 <span class="ticket-preview-row-value">Zona centro, sector ejemplo</span>
                                             </div>
                                         @endif
                                     </div>
 
-                                    <div class="ticket-preview-divider" style="border-top-style: {{ $ticket_separador_estilo }}"></div>
-                                    <div class="ticket-preview-row" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'concepto') }}">
-                                        <span>Concepto</span>
-                                        <span>Pago del mes</span>
+                                    <div class="ticket-preview-divider" style="{{ $ticketPreviewDividerStyle }}"></div>
+                                    <div class="ticket-preview-concept-pill" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'concepto') }}">
+                                        <span class="ticket-preview-concept-pill-label">Concepto:</span>
+                                        <span class="ticket-preview-row-value ticket-preview-row-value-strong">Pago del mes</span>
                                     </div>
                                     <div class="ticket-preview-row" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'concepto') }}">
-                                        <span>Forma de pago</span>
+                                        <span>Forma de pago:</span>
                                         <span>Efectivo</span>
                                     </div>
-                                    <div class="ticket-preview-row" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'concepto') }}">
-                                        <span>Monto</span>
-                                        <strong>Q 250.00</strong>
+                                    <div class="ticket-preview-total-pill" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'concepto') }}">
+                                        <span class="ticket-preview-total-pill-label">Monto:</span>
+                                        <strong class="ticket-preview-amount-value">Q 250.00</strong>
                                     </div>
 
                                     @if ($ticket_mostrar_observacion)
@@ -335,13 +348,13 @@
                                     @endif
 
                                     @if (!empty($ticket_mensaje_final))
-                                        <div class="ticket-preview-divider" style="border-top-style: {{ $ticket_separador_estilo }}"></div>
+                                        <div class="ticket-preview-divider" style="{{ $ticketPreviewDividerStyle }}"></div>
                                         <div class="text-center" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'pie') }}">
                                             <strong>{{ $ticket_mensaje_final }}</strong>
                                         </div>
                                     @endif
 
-                                    <div class="ticket-preview-divider" style="border-top-style: {{ $ticket_separador_estilo }}"></div>
+                                    <div class="ticket-preview-divider" style="{{ $ticketPreviewDividerStyle }}"></div>
                                     <div class="text-center text-muted small" style="{{ ticketSectionStyleCss((object) ['styles' => $ticket_estilos], 'pie') }}">
                                         {{ (int) $ticket_copias === 1 ? 'ORIGINAL' : 'COPIA CLIENTE' }}
                                         @if ($ticket_auto_imprimir)
@@ -668,6 +681,7 @@
             box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
             font-size: 12px;
             color: #0f172a;
+            font-family: {!! json_encode($ticketPreviewBaseFontFamily) !!};
         }
 
         .ticket-style-grid {
@@ -704,30 +718,85 @@
 
         .ticket-preview-company span {
             display: block;
-            margin-top: 2px;
+            margin-top: {{ max(2, (int) round($ticketPreviewInnerGapPx / 3)) }}px;
         }
 
         .ticket-preview-divider {
-            border-top: 1px dashed #64748b;
-            margin: 10px 0;
+            border-top: 1px dashed #000000;
+            margin: {{ $ticketPreviewInnerGapPx }}px 0;
         }
 
         .ticket-preview-cutline {
-            margin-top: 12px;
-            padding-top: 8px;
-            border-top: 2px dashed #94a3b8;
+            margin-top: {{ $ticketPreviewInnerGapPx + 4 }}px;
+            padding-top: {{ max(6, (int) round($ticketPreviewInnerGapPx / 1.5)) }}px;
+            border-top: 2px dashed #000000;
             text-align: center;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.12em;
-            color: #64748b;
+            color: #000000;
         }
 
         .ticket-preview-row {
             display: flex;
             justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 4px;
+            gap: {{ $ticketPreviewInnerGapPx + 2 }}px;
+            margin-bottom: {{ max(4, (int) round($ticketPreviewInnerGapPx / 2.5)) }}px;
+        }
+
+        .ticket-preview-row-concept,
+        .ticket-preview-row-amount {
+            margin-top: 6px;
+        }
+
+        .ticket-preview-concept-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: {{ $ticketPreviewInnerGapPx }}px;
+            margin-top: {{ max(6, (int) round($ticketPreviewInnerGapPx / 1.4)) }}px;
+            padding: {{ max(6, (int) round($ticketPreviewInnerGapPx / 1.4)) }}px {{ $ticketPreviewInnerGapPx }}px;
+            border: 1px solid #000000;
+            border-radius: 10px;
+            background: #f3f4f6;
+        }
+
+        .ticket-preview-concept-pill-label {
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: 0.02em;
+        }
+
+        .ticket-preview-row-concept span,
+        .ticket-preview-row-amount span,
+        .ticket-preview-row-value-strong {
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .ticket-preview-amount-value {
+            font-size: 1.18em;
+            font-weight: 900;
+            color: #000000;
+            letter-spacing: 0.01em;
+        }
+
+        .ticket-preview-total-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: {{ $ticketPreviewInnerGapPx }}px;
+            margin-top: {{ max(6, (int) round($ticketPreviewInnerGapPx / 1.4)) }}px;
+            padding: {{ max(6, (int) round($ticketPreviewInnerGapPx / 1.4)) }}px {{ $ticketPreviewInnerGapPx }}px;
+            border: 1px solid #000000;
+            border-radius: 10px;
+            background: #f3f4f6;
+        }
+
+        .ticket-preview-total-pill-label {
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: 0.02em;
         }
 
         .ticket-preview-row-client {
@@ -742,6 +811,10 @@
 
         .ticket-preview-block {
             line-height: 1.5;
+        }
+
+        .ticket-preview-paper * {
+            font-family: inherit;
         }
     </style>
 @endonce
@@ -766,11 +839,12 @@
                 printWindow.document.open();
                 printWindow.document.write(
                     '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Vista previa del ticket</title><style>' +
-                    'body{margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#0f172a;}' +
-                    '.ticket-preview-paper{max-width:360px;margin:0 auto;padding:16px;background:#fff;border:1px solid #dbe4f0;border-radius:14px;font-size:12px;color:#0f172a;}' +
-                    '.ticket-preview-company{text-align:center;}.ticket-preview-company span{display:block;margin-top:2px;}' +
-                    '.ticket-preview-divider{border-top:1px dashed #64748b;margin:10px 0;}' +
-                    '.ticket-preview-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;}' +
+                    'body{margin:0;padding:16px;background:#ffffff;font-family:{!! addslashes($ticketPreviewBaseFontFamily) !!};color:#0f172a;}' +
+                    '.ticket-preview-paper{max-width:360px;margin:0 auto;padding:16px;background:#fff;border:1px solid #dbe4f0;border-radius:14px;font-size:12px;color:#0f172a;font-family:inherit;}' +
+                    '.ticket-preview-paper *{font-family:inherit;}' +
+                    '.ticket-preview-company{text-align:center;}.ticket-preview-company span{display:block;margin-top:{{ max(2, (int) round($ticketPreviewInnerGapPx / 3)) }}px;}' +
+                    '.ticket-preview-divider{border-top:1px dashed #000000;margin:{{ $ticketPreviewInnerGapPx }}px 0;}' +
+                    '.ticket-preview-row{display:flex;justify-content:space-between;gap:{{ $ticketPreviewInnerGapPx + 2 }}px;margin-bottom:{{ max(4, (int) round($ticketPreviewInnerGapPx / 2.5)) }}px;}' +
                     '.ticket-preview-block{line-height:1.5;}' +
                     '@media print{body{padding:0;}.ticket-preview-paper{border:0;border-radius:0;box-shadow:none;max-width:none;}}' +
                     '</style></head><body>' + preview.outerHTML + '</body></html>'
@@ -826,6 +900,12 @@
             }
 
             document.addEventListener('DOMContentLoaded', function () {
+                window.addEventListener('empresa-logo-updated', function () {
+                    window.setTimeout(function () {
+                        window.location.reload();
+                    }, 400);
+                });
+
                 document.addEventListener('click', function (event) {
                     var previewPrintButton = event.target.closest('#ticket-preview-print-button');
 

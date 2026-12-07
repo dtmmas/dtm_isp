@@ -15,4 +15,11 @@ return [
             'private_key_path' => env('QZ_TRAY_PRIVATE_KEY_PATH'),
         ],
     ],
+    'mobile_bridge' => [
+        'enabled' => env('MOBILE_PRINT_BRIDGE_ENABLED', true),
+        'default_language' => env('MOBILE_PRINT_LANGUAGE', 'zpl'),
+        'zebra' => [
+            'model' => env('ZEBRA_PRINTER_MODEL', 'ZQ320'),
+        ],
+    ],
 ];

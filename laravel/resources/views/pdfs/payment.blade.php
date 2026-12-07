@@ -1,101 +1,141 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <title>PDF orden</title>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
-  <style>
-      body{
-          font-size: 12px
-      }
-    .table td, .table th {
-        padding: 0.5rem;
-        vertical-align: top;
-        border-top: 1px solid #dee2e6;
-    }
-  </style>
-</head>
-<body>
-<?php $data = empresaConfig() ?>
-<div class="">
-    <div class="row justify-content-center">
-        <div class="col-12">
-            <h6 class="text-center font-weight-bold mb-1">{{ $data->nombre_empresa }}</h6>
-            @if ( $data->slogan_empresa!='')
-            <p class="text-center  mb-0">{{ $data->slogan_empresa }}</p>
-            @endif
-            @if ($data->nit_empresa!='')
-            <p class="text-center  mb-0">NIT: {{ $data->nit_empresa }}</p>
-            @endif
-            @if ($data->direccion_empresa!='')
-            <p class="text-center  mb-0">Dir: {{ $data->direccion_empresa }}</p>
-            @endif
-            @if ($data->telefono_empresa!='')
-            <p class="text-center  mb-0">Tel: {{ $data->telefono_empresa }}</p>
-            @endif
-            
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <p class="mb-0">Fecha: {{$payment->created_at}}</p>	
-                    <p class="mb-0">***************************************</p>	
-                    <p class="mb-0 mt-0 font-weight-bold">
-                        No. Recibo. {{ $payment->numero }}
-                    </p>
-                    <p class="mb-0">***************************************</p>	
-                </div>
-                
-            </div>
-            <div class="row">
-                <div class="col-md-12 text-left">
-                    <p class="mb-0"><strong>Nombre Cliente:</strong> {{$payment->name_client}}</p>
-                    <p  class="mb-1"><strong>DPI</strong>: {{$payment->invoice->client_product->client->user->dni}}</p>
-                    {{-- <p  class="mb-0"><strong>Email</strong>: {{$payment->invoice->client_product->client->user->email}}</p>
-                    <p  class="mb-0"><strong>Telefono</strong>: {{$payment->invoice->client_product->client->user->phone}}</p>
-                    <p  class="mb-0"><strong>Dirección</strong>: {{$payment->address_plan}}</p> --}}
-                </div>
-            </div>
-            <div class="row">     
-                <div class="col-md-12 text-left">
-                    <table class="">
-                        <thead>
-                            <tr><td colspan="2">----------------------------------------------</td></tr>
-                            <tr>
-                                <th>Descripcion</th>
-                                <th>Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr style="border-bottom: 1px dashed black;">
-                                <td>
-                                    <p class="mb-0">{{ ($payment->invoice->payments_advancement>0)?$payment->observation:'Pago del mes de '.$mes }}</p>
-                                    <p class="mb-0">Plan: {{ $payment->name_product }}</p>
-                                    <p class="mb-1">Dirección: {{ $payment->address_plan}} </p>
-                                </td>
-                                <td>
-                                    {{ $payment->price_formatted}}
-                                </td>
-                            </tr>
-                            <tr><td colspan="2">----------------------------------------------</td></tr>
-                            <tr >
-                                <th>
-                                    <p class="mb-0">Forma de Pago: {{ (($payment->method_payment=='1')?'Deposito':(($payment->method_payment=='3')?'Efectivo':'Tarjeta'))}}</p>    
-                                </th>
-                            </tr>
-                            @if ($payment->no_voucher !="")
-                            <tr><th colspan="2">Transferencia No. {{ $payment->no_voucher }}</th></tr>
-                            @endif
-                            @if ($payment->reportado_por!='')
-                            <tr><th colspan="2">Reportado por: {{$payment->reportado_por}}</th></tr>
-                            @endif
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
- 
-</div>
+    <meta charset="utf-8">
+    <title>{{ strtolower($ticketConfig->ticket_documento_titulo) }} {{ $payment->numero }}</title>
+    @php($data = empresaConfig())
+    @php($encabezadoStyle = ticketSectionStyleCss($ticketConfig, 'encabezado'))
+    @php($logoStyle = ticketSectionStyleCss($ticketConfig, 'logo'))
+    @php($tituloStyle = ticketSectionStyleCss($ticketConfig, 'titulo'))
+    @php($clienteStyle = ticketSectionStyleCss($ticketConfig, 'cliente'))
+    @php($conceptoStyle = ticketSectionStyleCss($ticketConfig, 'concepto'))
+    @php($pieStyle = ticketSectionStyleCss($ticketConfig, 'pie'))
+    @php($receiptPaddingTop = (int) $ticketConfig->ticket_margen_superior_mm)
+    @php($receiptPaddingRight = (int) $ticketConfig->ticket_margen_derecho_mm)
+    @php($receiptPaddingBottom = (int) $ticketConfig->ticket_margen_inferior_mm)
+    @php($receiptPaddingLeft = (int) $ticketConfig->ticket_margen_izquierdo_mm)
+    @php($dividerStyle = $ticketConfig->ticket_separador_estilo)
+    @php($dividerWidth = ticketDividerWidthCss($ticketConfig->ticket_separador_grosor ?? 'normal'))
+    @php($ticketLogoSrc = dirname(base_path()).DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, logoEmpresaConfig()))
+    <style>
+        @page {
+            margin: 0;
+        }
 
+        body {
+            margin: 0;
+            padding: 0;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        body.receipt-pdf {
+            font-family: Helvetica, Arial, sans-serif;
+        }
+
+        .receipt-page-pdf,
+        .receipt-page-pdf .receipt-company,
+        .receipt-page-pdf .receipt-company h1,
+        .receipt-page-pdf .receipt-company p,
+        .receipt-page-pdf .receipt-centered,
+        .receipt-page-pdf .receipt-centered div,
+        .receipt-page-pdf .receipt-block,
+        .receipt-page-pdf .receipt-block td,
+        .receipt-page-pdf .receipt-block span,
+        .receipt-page-pdf .receipt-kv,
+        .receipt-page-pdf .receipt-kv td,
+        .receipt-page-pdf .receipt-kv-label,
+        .receipt-page-pdf .receipt-kv-value,
+        .receipt-page-pdf .receipt-label,
+        .receipt-page-pdf .receipt-cutline,
+        .receipt-page-pdf .receipt-concept-pill-label,
+        .receipt-page-pdf .receipt-concept-value,
+        .receipt-page-pdf .receipt-total-pill-label,
+        .receipt-page-pdf .receipt-total {
+            font-family: Helvetica, Arial, sans-serif !important;
+        }
+
+        .receipt-page.receipt-page-pdf {
+            max-width: none;
+            width: {{ (int) $ticketConfig->ticket_rollo_ancho_mm }}mm;
+        }
+
+        .receipt-page-pdf .receipt-copy {
+            page-break-inside: avoid;
+        }
+
+        .receipt-page-pdf .receipt-copy + .receipt-copy {
+            margin-top: 10px;
+            padding-top: 16px;
+        }
+
+        .receipt-page-pdf .receipt-company {
+            margin-bottom: 8px;
+        }
+
+        .receipt-page-pdf .receipt-company-logo img {
+            max-width: {{ (int) $ticketConfig->ticket_logo_ancho }}px;
+        }
+
+        .receipt-page-pdf .receipt-divider {
+            margin: 8px 0;
+        }
+
+        .receipt-page-pdf .receipt-kv {
+            table-layout: fixed;
+        }
+
+        .receipt-page-pdf .receipt-kv-label {
+            width: 38%;
+            text-align: left;
+            padding-right: 6px;
+        }
+
+        .receipt-page-pdf .receipt-kv-value {
+            width: 62%;
+            text-align: right;
+            word-wrap: break-word;
+        }
+
+        .receipt-page-pdf .receipt-concept-pill,
+        .receipt-page-pdf .receipt-total-pill {
+            display: table;
+            width: 100%;
+            border-collapse: collapse;
+            padding: 0;
+            background: #f3f4f6;
+        }
+
+        .receipt-page-pdf .receipt-concept-pill-label,
+        .receipt-page-pdf .receipt-concept-value,
+        .receipt-page-pdf .receipt-total-pill-label,
+        .receipt-page-pdf .receipt-total {
+            display: table-cell;
+            vertical-align: middle;
+            padding: 7px 10px;
+        }
+
+        .receipt-page-pdf .receipt-concept-pill-label,
+        .receipt-page-pdf .receipt-total-pill-label {
+            text-align: left;
+        }
+
+        .receipt-page-pdf .receipt-concept-value,
+        .receipt-page-pdf .receipt-total {
+            text-align: right;
+        }
+
+        .receipt-page-pdf .receipt-total {
+            white-space: nowrap;
+        }
+    </style>
+    @include('payments.partials.receipt-styles')
+</head>
+<body class="receipt-pdf">
+    <div class="receipt-page receipt-page-pdf">
+        @for ($copy = 1; $copy <= $ticketConfig->ticket_copias; $copy++)
+            @include('payments.partials.receipt-copy', ['ticketLogoSrc' => $ticketLogoSrc, 'copy' => $copy])
+        @endfor
+    </div>
 </body>
 </html>

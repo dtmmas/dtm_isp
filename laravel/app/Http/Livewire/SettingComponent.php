@@ -35,6 +35,7 @@ class SettingComponent extends Component
     public $ticket_margen_inferior_mm = 4;
     public $ticket_margen_izquierdo_mm = 4;
     public $ticket_separador_estilo = 'dashed';
+    public $ticket_separador_grosor = 'normal';
     public $ticket_mostrar_linea_corte = true;
     public $ticket_mostrar_logo = true;
     public $ticket_logo_ancho = 80;
@@ -95,6 +96,8 @@ class SettingComponent extends Component
     {
         abort_if(!Auth::user()->can('setting.index'), 401);
 
+        $logoUpdated = false;
+
         $this->validate([
             'nombre_empresa' => ['required', 'string'],
             'direccion_empresa' => ['nullable', 'string'],
@@ -105,8 +108,11 @@ class SettingComponent extends Component
         ]);
 
         if ($this->logo_empresa) {
-            $img = $this->logo_empresa->store('logo');
+            $img = $this->logo_empresa->store('logo', 'public');
             $this->saveSettingValue('empresa', 'logo_empresa', $img.'?'.rand());
+            $this->logo_empresa = null;
+            $this->img_id = rand();
+            $logoUpdated = true;
         }
 
         foreach ([
@@ -121,6 +127,10 @@ class SettingComponent extends Component
 
         $this->tab = 'empresa';
         $this->emit('infoGuardada', 'Configuración guardada correctamente');
+
+        if ($logoUpdated) {
+            $this->dispatchBrowserEvent('empresa-logo-updated');
+        }
     }
 
     public function guardarTicket()
@@ -138,6 +148,7 @@ class SettingComponent extends Component
             'ticket_margen_inferior_mm' => ['required', 'integer', 'in:2,4,6,8'],
             'ticket_margen_izquierdo_mm' => ['required', 'integer', 'in:2,4,6,8'],
             'ticket_separador_estilo' => ['required', 'in:dashed,solid,dotted'],
+            'ticket_separador_grosor' => ['required', 'in:normal,medium,high,full'],
             'ticket_mostrar_linea_corte' => ['boolean'],
             'ticket_mostrar_logo' => ['boolean'],
             'ticket_logo_ancho' => ['required', 'integer', 'min:40', 'max:180'],

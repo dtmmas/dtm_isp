@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">DTM Zebra Bridge</string>
+    <string name="bridge_title">DTM Bridge</string>
+    <string name="printer_default_model">ZQ320</string>
+    <string name="action_reload">Recargar</string>
+    <string name="action_settings">Configuración</string>
+    <string name="status_booting">Iniciando puente Zebra...</string>
+    <string name="status_ready">Listo para imprimir con Zebra ZQ320</string>
+    <string name="status_loading">Preparando impresión del pago %1$s...</string>
+    <string name="status_printed">Recibo enviado a %1$s.</string>
+    <string name="status_error">No se pudo imprimir: %1$s</string>
+    <string name="status_error_unknown">Error desconocido</string>
+    <string name="status_printer_saved">Impresora guardada: %1$s</string>
+    <string name="status_permissions_missing">Permisos pendientes: %1$s</string>
+    <string name="status_opening_external">Abriendo archivo fuera de la app...</string>
+    <string name="status_no_pdf_viewer">No hay una app disponible para abrir el archivo</string>
+    <string name="error_printer_mac_missing">Configura la MAC Bluetooth de la Zebra antes de imprimir.</string>
+
+    <string name="dialog_printer_title">Configurar Impresora Zebra</string>
+    <string name="dialog_printer_message">Ingresa la dirección MAC Bluetooth de la impresora Zebra (ZQ320):</string>
+    <string name="dialog_printer_hint">Ejemplo: 90:7B:C6:46:DA:5A</string>
+    <string name="dialog_save">Guardar</string>
+    <string name="dialog_cancel">Cancelar</string>
+</resources>

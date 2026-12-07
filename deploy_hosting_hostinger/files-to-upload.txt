@@ -4,6 +4,7 @@ laravel/app/Http/Controllers/BackupController.php
 laravel/app/Http/Controllers/BillingCycleController.php
 laravel/app/Http/Controllers/PdfController.php
 laravel/app/Http/Controllers/ThermalPrintController.php
+laravel/app/Http/Livewire/PaymentComponent.php
 laravel/app/Http/Livewire/ClientMapComponent.php
 laravel/app/Http/Livewire/ClientProductComponent.php
 laravel/app/Http/Livewire/ReportPaymentComponent.php

@@ -284,9 +284,9 @@ class RoleCatalog
                 ->values()
                 ->all();
 
-            if ($roles[$roleName]->permissions()->count() === 0) {
-                $roles[$roleName]->permissions()->sync($permissionIds);
-            }
+            // Add required baseline permissions without removing any extra permissions
+            // that may have been granted manually to the role.
+            $roles[$roleName]->permissions()->syncWithoutDetaching($permissionIds);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

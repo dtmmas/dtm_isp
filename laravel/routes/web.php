@@ -274,6 +274,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function() {
     Route::get('payments/pdf/{payment_id}', [PdfController::class,'payment'])->name('payments.pdf');
     Route::get('payments/print/{payment_id}', [PdfController::class,'paymentPrint'])->name('payments.print');
     Route::get('payments/thermal/{payment}', [ThermalPrintController::class, 'paymentReceipt'])->name('payments.thermal');
+    Route::get('payments/thermal/zebra/{payment}', [ThermalPrintController::class, 'paymentZebraReceipt'])->name('payments.thermal.zebra');
     Route::get('printing/qz/certificate', [ThermalPrintController::class, 'qzCertificate'])->name('printing.qz.certificate');
     Route::get('printing/qz/sign', [ThermalPrintController::class, 'qzSign'])->name('printing.qz.sign');
 

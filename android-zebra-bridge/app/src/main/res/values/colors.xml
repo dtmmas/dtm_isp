@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="ic_launcher_background">#000000</color>
+    <color name="header_background">#0F172A</color>
+    <color name="header_border">#1E293B</color>
+    <color name="status_pill_bg">#1E293B</color>
+    <color name="status_pill_border">#334155</color>
+
+    <!-- Text -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+
+    <!-- Accents & Indicators -->
+    <color name="brand_accent">#10B981</color>
+    <color name="status_ready">#10B981</color>
+    <color name="status_busy">#F59E0B</color>
+    <color name="status_error">#EF4444</color>
+
+    <!-- Buttons & Icons -->
+    <color name="icon_button_tint">#E2E8F0</color>
+    <color name="icon_button_bg">#1E293B</color>
+
+    <!-- Compatibility -->
+    <color name="status_background">#0F172A</color>
+    <color name="status_text">#F8FAFC</color>
+</resources>

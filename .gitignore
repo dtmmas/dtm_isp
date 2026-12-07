@@ -33,3 +33,12 @@
 /laravel/vendor22222/
 /laravel/app/Console/Commands/copias/
 /laravel/app/Models/* - copia.php
+/android-zebra-bridge/.gradle/
+/android-zebra-bridge/.idea/
+/android-zebra-bridge/**/build/
+/tmp_restore_probe/
+/.screenshots/
+/android-zebra-bridge.7z
+/cronjob_factura.php
+/cronjob_factura1.php
+/tmp_run_dtm_restore.php

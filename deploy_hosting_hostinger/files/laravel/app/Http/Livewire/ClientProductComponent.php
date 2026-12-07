@@ -73,15 +73,21 @@ class ClientProductComponent extends Component
 
     public function render()
     {
-        $list_products = $this->client->products()
-        ->when($this->search != '', function ($query) {
-            $query->where('address', 'LIKE', '%' . $this->search . '%');
-        })
-        ->when($this->filter_zone_id != '', function ($query) {
-            $nodeIds = Node::where('zone_id', $this->filter_zone_id)->pluck('id');
-            $query->wherePivotIn('node_id', $nodeIds);
-        })
-        ->paginate($this->pagination);
+        if ($this->client) {
+            $list_products = $this->client->products()
+            ->when($this->search != '', function ($query) {
+                applyFlexibleSearch($query, $this->search, planSearchExpressions('client_product'));
+            })
+            ->when($this->filter_zone_id != '', function ($query) {
+                $nodeIds = Node::where('zone_id', $this->filter_zone_id)->pluck('id');
+                $query->wherePivotIn('node_id', $nodeIds);
+            })
+            ->paginate($this->pagination);
+        } else {
+            $list_products = Product::query()
+                ->whereRaw('1 = 0')
+                ->paginate($this->pagination);
+        }
 
         $this->products = Product::select(DB::raw("CONCAT(id,' / ',name) AS name_code"), 'id')->pluck('name_code','id');
 
@@ -252,7 +258,10 @@ class ClientProductComponent extends Component
         abort_if(!Auth::user()->can('clients.edit'), 401);
 
         $clientProduct = ClientProduct::findOrFail($id);
-        $clientProduct->update(['status' => '0']);
+        $clientProduct->update([
+            'status' => '0',
+            'suspended_at' => now(),
+        ]);
 
         if ($this->modeResume && $this->cp == $id) {
             $this->detail($id);
@@ -266,7 +275,10 @@ class ClientProductComponent extends Component
         abort_if(!Auth::user()->can('clients.edit'), 401);
 
         $clientProduct = ClientProduct::findOrFail($id);
-        $clientProduct->update(['status' => '1']);
+        $clientProduct->update([
+            'status' => '1',
+            'reactivated_at' => now(),
+        ]);
 
         if ($this->modeResume && $this->cp == $id) {
             $this->detail($id);
@@ -299,7 +311,10 @@ class ClientProductComponent extends Component
             $invoice->delete();
         }
 
-        $clientProduct->update(['status' => '-1']);
+        $clientProduct->update([
+            'status' => '-1',
+            'suspended_at' => now(),
+        ]);
 
         if ($this->modeResume && $this->cp == $id) {
             $this->detail($id);
